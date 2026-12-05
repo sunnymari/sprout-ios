@@ -38,7 +38,7 @@ struct ExploreView: View {
                 )), selection: $hubID) {
                     ForEach(Hub.locations) { hub in
                         Marker(hub.name, systemImage: "server.rack", coordinate: hub.coordinate)
-                            .tint(SproutColor.green)
+                            .tint(SproutColor.plum)
                             .tag(hub.id)
                     }
                 }
@@ -61,7 +61,7 @@ struct ExploreView: View {
 
             SproutCard {
                 Text("Research log").font(.headline).accessibilityAddTraits(.isHeader)
-                StatusPill(text: researchLabel, symbol: "book.closed", background: SproutColor.sage)
+                StatusPill(text: researchLabel, symbol: "book.closed", background: SproutColor.pink)
                 if let researchNote {
                     Text(researchNote)
                         .font(.caption)
@@ -87,7 +87,7 @@ struct ExploreView: View {
                         Image(systemName: "arrow.up.right")
                     }
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(SproutColor.green)
+                    .foregroundStyle(SproutColor.plum)
                 }
             }
         }

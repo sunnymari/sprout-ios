@@ -24,9 +24,9 @@ struct AskSproutView: View {
             SproutCard {
                 Text("Grid context").font(.headline).accessibilityAddTraits(.isHeader)
                 Toggle("Use current CAISO reading", isOn: $useLive)
-                    .tint(SproutColor.green)
+                    .tint(SproutColor.plum)
                 if useLive, let live = grid.liveReading {
-                    StatusPill(text: live.stateKey.title, symbol: live.stateKey.symbol, background: SproutColor.sage)
+                    StatusPill(text: live.stateKey.title, symbol: live.stateKey.symbol, background: SproutColor.pink)
                     Text("California ISO only · " + live.asOf)
                         .font(.caption)
                         .foregroundStyle(SproutColor.muted)
@@ -114,7 +114,7 @@ struct AskSproutView: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 10)
             .frame(minHeight: 48)
-            .background(isSelected ? SproutColor.sage : SproutColor.paper, in: RoundedRectangle(cornerRadius: 12))
+            .background(isSelected ? SproutColor.pink : SproutColor.paper, in: RoundedRectangle(cornerRadius: 12))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? [.isSelected] : [])
@@ -137,7 +137,7 @@ struct AskSproutView: View {
             Text("Your appliance plan").font(.title2.bold()).accessibilityAddTraits(.isHeader)
             Text(answer.context)
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(SproutColor.green)
+                .foregroundStyle(SproutColor.plum)
             Text(answer.plan.summary)
             if !answer.plan.assumption.isEmpty {
                 Text(answer.plan.assumption)

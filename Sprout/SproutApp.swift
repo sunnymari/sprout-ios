@@ -19,7 +19,7 @@ struct SproutApp: App {
                     .tabItem { Label("Explore", systemImage: "map") }
                     .tag(SproutTab.explore)
             }
-            .tint(SproutColor.green)
+            .tint(SproutColor.plum)
             .preferredColorScheme(.light)
             .task(id: phase) {
                 guard phase == .active else { return }
@@ -35,15 +35,24 @@ struct SproutApp: App {
 private enum SproutTab { case now, plan, explore }
 
 enum SproutColor {
-    static let paper = Color(red: 250/255, green: 247/255, blue: 239/255)
-    static let card = Color(red: 255/255, green: 253/255, blue: 248/255)
-    static let ink = Color(red: 35/255, green: 47/255, blue: 37/255)
-    static let muted = Color(red: 87/255, green: 96/255, blue: 79/255)
-    static let green = Color(red: 52/255, green: 93/255, blue: 60/255)
-    static let sage = Color(red: 226/255, green: 236/255, blue: 213/255)
-    static let line = Color(red: 225/255, green: 225/255, blue: 210/255)
-    static let blush = Color(red: 250/255, green: 231/255, blue: 226/255)
-    static let gold = Color(red: 248/255, green: 232/255, blue: 185/255)
+    static let pink = swatch(0xFFBAFF)
+    static let paper = swatch(0xFCEFFC)
+    static let card = swatch(0xFFF9FE)
+    static let ink = swatch(0x301533)
+    static let muted = swatch(0x694166)
+    static let plum = swatch(0x75267A)
+    static let sage = swatch(0xE4F1D9)
+    static let line = swatch(0xE4BEE2)
+    static let blush = swatch(0xF8D4EE)
+    static let gold = swatch(0xFBEABB)
+
+    private static func swatch(_ rgb: UInt32) -> Color {
+        Color(
+            red: Double((rgb >> 16) & 0xFF) / 255,
+            green: Double((rgb >> 8) & 0xFF) / 255,
+            blue: Double(rgb & 0xFF) / 255
+        )
+    }
 }
 
 struct SproutPage<Content: View>: View {
@@ -60,7 +69,14 @@ struct SproutPage<Content: View>: View {
             .padding(.bottom, 24)
             .frame(maxWidth: .infinity)
         }
-        .background(SproutColor.paper.ignoresSafeArea())
+        .background {
+            LinearGradient(
+                colors: [SproutColor.pink, SproutColor.paper, SproutColor.paper],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+            .ignoresSafeArea()
+        }
         .foregroundStyle(SproutColor.ink)
     }
 }
@@ -121,7 +137,7 @@ struct PrimaryButtonStyle: ButtonStyle {
             .frame(maxWidth: .infinity, minHeight: 48)
             .padding(.horizontal, 14)
             .foregroundStyle(.white)
-            .background(enabled ? SproutColor.green : SproutColor.muted, in: RoundedRectangle(cornerRadius: 14))
+            .background(enabled ? SproutColor.plum : SproutColor.muted, in: RoundedRectangle(cornerRadius: 14))
             .opacity(configuration.isPressed ? 0.84 : 1)
     }
 }
@@ -157,7 +173,7 @@ struct NowView: View {
             HStack {
                 Label("Sprout", systemImage: "leaf.fill")
                     .font(.headline)
-                    .foregroundStyle(SproutColor.green)
+                    .foregroundStyle(SproutColor.plum)
                 Spacer()
                 mascot
             }
@@ -172,7 +188,7 @@ struct NowView: View {
             .scaledToFit()
             .padding(6)
             .frame(width: 44, height: 44)
-            .background(SproutColor.blush, in: RoundedRectangle(cornerRadius: 13))
+            .background(SproutColor.card, in: RoundedRectangle(cornerRadius: 13))
             .accessibilityHidden(true)
     }
 
@@ -182,14 +198,14 @@ struct NowView: View {
                 Text("GRID CONDITIONS")
                     .font(.caption.weight(.bold))
                     .tracking(1.2)
-                    .foregroundStyle(SproutColor.sage)
+                    .foregroundStyle(SproutColor.plum)
                 Spacer()
                 Button {
                     Task { await grid.refresh() }
                 } label: {
                     Image(systemName: "arrow.clockwise")
                         .frame(width: 44, height: 44)
-                        .background(.white.opacity(0.12), in: Circle())
+                        .background(SproutColor.card, in: Circle())
                 }
                 .accessibilityLabel("Refresh grid conditions")
                 .disabled(grid.isRefreshing)
@@ -207,28 +223,28 @@ struct NowView: View {
                     .monospacedDigit()
                     .accessibilityLabel("Regional demand " + (Double(reading.currentMW) / 1000).formatted(.number.precision(.fractionLength(1))) + " gigawatts")
                 ProgressView(value: min(reading.pctOfPeak / 100, 1))
-                    .tint(SproutColor.sage)
+                    .tint(SproutColor.plum)
                     .accessibilityLabel("Share of today's forecast peak")
                     .accessibilityValue(reading.pctOfPeak.formatted() + " percent")
                 Text(reading.pctOfPeak.formatted() + "% of forecast peak • " + reading.asOf)
                     .font(.subheadline)
                 if let price = reading.price {
-                    Divider().overlay(.white.opacity(0.18))
+                    Divider().overlay(SproutColor.plum.opacity(0.2))
                     Text("NP15 wholesale price")
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(SproutColor.sage)
+                        .foregroundStyle(SproutColor.plum)
                     Text(price.usdPerMWh.formatted(.currency(code: "USD")) + " / MWh")
                         .font(.headline)
                     Text("Your household rate depends on your utility plan.")
                         .font(.caption)
-                        .foregroundStyle(SproutColor.sage)
+                        .foregroundStyle(SproutColor.muted)
                 }
                 if !isLive {
                     Text("Current conditions may differ. Refresh to check for a newer reading.")
                         .font(.caption)
                 }
             } else if grid.isRefreshing {
-                ProgressView("Checking the CAISO feed…").tint(.white)
+                ProgressView("Checking the CAISO feed…").tint(SproutColor.plum)
             } else {
                 Text("Grid reading unavailable")
                     .font(.title2.bold())
@@ -238,11 +254,14 @@ struct NowView: View {
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .foregroundStyle(.white)
+        .foregroundStyle(SproutColor.ink)
         .background(
-            LinearGradient(colors: [SproutColor.ink, SproutColor.green], startPoint: .topLeading, endPoint: .bottomTrailing),
+            LinearGradient(colors: [SproutColor.pink, SproutColor.blush], startPoint: .topLeading, endPoint: .bottomTrailing),
             in: RoundedRectangle(cornerRadius: 26)
         )
+        .overlay {
+            RoundedRectangle(cornerRadius: 26).strokeBorder(SproutColor.plum.opacity(0.3))
+        }
     }
 
     private func stateColor(_ state: GridState) -> Color {
