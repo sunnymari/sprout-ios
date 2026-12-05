@@ -1,18 +1,46 @@
-# Sprout for iPhone
+# Sprout Grid
 
-Sprout shows California grid demand and helps households plan when to run flexible appliances. This is the SwiftUI version of [Sprout on Marissa Codes](https://marissacodes.com/sprout), built for the [Draki Pink Hackathon](https://luma.com/8itaqp8x).
+Sprout shows California’s grid demand and wholesale price tiers and helps households pick a time to run appliances. This is the SwiftUI project for iPhone and iPad, built for the [Draki Pink Hackathon](https://luma.com/8itaqp8x).
+
+## Try the beta
+
+**Sprout Grid 1.0 (build 10)** is available to Sprout Internal testers. [Download Apple’s TestFlight app](https://apps.apple.com/us/app/testflight/id899247664), then open your Sprout invitation or select Sprout Grid in TestFlight to install or update.
+
+The web dashboard and screenshots are open to everyone. [Open the live dashboard](https://marissacodes.com/sprout) · [See the app preview](https://marissacodes.com/sprout?view=app)
+
+## Screenshots
+
+### Website
+
+![Sprout’s live website dashboard with the California grid reading and a U.S. data center map](docs/screenshots/website.jpg)
+
+### iPad and Mac
+
+| iPad beta | Mac Catalyst development preview |
+| --- | --- |
+| <img src="docs/screenshots/ipad.png" width="330" alt="About Sprout on iPad with Marissa’s story and both photos"> | <img src="docs/screenshots/mac.png" width="480" alt="Sprout running on Mac with a medium California wholesale price and current demand"> |
+
+## Why I built Sprout
+
+I grew up in Maryland and worked on FDA research into hydroponics and aquaponics in college. When my hometown turned down a proposed data center, I wanted a clear explanation of what it would mean for our community and the grid. I study the grid at UC Berkeley and built Sprout to explain it in plain English so people can make everyday decisions about when to use power.
+
+<img src="docs/screenshots/marissa-greenhouse.webp" width="200" alt="Marissa in a lab coat among greenhouse plants"> <img src="docs/screenshots/marissa-goat.webp" width="200" alt="Marissa holding a young goat in Maryland">
+
+- **Marissa Curry** · Founder & Builder
+- **Sarthak Chauhan** · Hackathon Partner
 
 ## Run in Xcode
 
 1. Open `Sprout.xcodeproj` in Xcode 16 or later.
-2. Select the **Sprout** scheme and an iPhone simulator running iOS 17 or later.
+2. Select the **Sprout** scheme and an iPhone or iPad simulator running iOS 17 or later.
 3. Press **⌘R**. The simulator needs no API key or development team. For a physical iPhone, select your Apple development team under **Signing & Capabilities**.
 
-## Demo
+## TestFlight walkthrough
 
-1. Open **Now** to see the California ISO reading, its timestamp, the percentage of forecast peak, and the NP15 wholesale price when available.
+1. Open **Now** to see the California ISO reading and the NP15 wholesale price when available. Scroll to **About Sprout** for the founder story.
 2. Open **Ask Sprout**, choose an appliance and planner model, and request a plan. The result shows the model and the round-trip time. If the grid feed is unavailable, select a labeled planning scenario.
-3. Open **Explore** to select a U.S. data center hub and read Sprout’s research milestones.
+3. Open **Data Centers** to browse the U.S. directory and read the daily energy facts.
+4. Open **Study** to see how the household pilot compares peak electricity use before and during the trial.
 
 ## Data
 
