@@ -35,15 +35,15 @@ struct SproutApp: App {
 private enum SproutTab { case now, plan, explore }
 
 enum SproutColor {
-    static let pink = swatch(0xFFBAFF)
-    static let paper = swatch(0xFCEFFC)
-    static let card = swatch(0xFFF9FE)
-    static let ink = swatch(0x301533)
-    static let muted = swatch(0x694166)
-    static let plum = swatch(0x75267A)
+    static let pink = swatch(0xFFE5F3)
+    static let paper = swatch(0xFFF2F9)
+    static let card = swatch(0xFFFAFD)
+    static let ink = swatch(0x321D2B)
+    static let muted = swatch(0x694759)
+    static let plum = swatch(0x77385F)
     static let sage = swatch(0xE4F1D9)
-    static let line = swatch(0xE4BEE2)
-    static let blush = swatch(0xF8D4EE)
+    static let line = swatch(0xEBCBDB)
+    static let blush = swatch(0xF8D6E3)
     static let gold = swatch(0xFBEABB)
 
     private static func swatch(_ rgb: UInt32) -> Color {
@@ -256,11 +256,11 @@ struct NowView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .foregroundStyle(SproutColor.ink)
         .background(
-            LinearGradient(colors: [SproutColor.pink, SproutColor.blush], startPoint: .topLeading, endPoint: .bottomTrailing),
+            LinearGradient(colors: [SproutColor.pink, SproutColor.paper], startPoint: .topLeading, endPoint: .bottomTrailing),
             in: RoundedRectangle(cornerRadius: 26)
         )
         .overlay {
-            RoundedRectangle(cornerRadius: 26).strokeBorder(SproutColor.plum.opacity(0.3))
+            RoundedRectangle(cornerRadius: 26).strokeBorder(SproutColor.line)
         }
     }
 
