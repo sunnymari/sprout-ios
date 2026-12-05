@@ -132,14 +132,7 @@ struct NowView: View {
 
     var body: some View {
         SproutPage {
-            ViewThatFits(in: .horizontal) {
-                HStack {
-                    headline
-                    Spacer()
-                    mascot
-                }
-                headline
-            }
+            headline
             gridCard
 
             SproutCard {
@@ -161,9 +154,13 @@ struct NowView: View {
 
     private var headline: some View {
         VStack(alignment: .leading, spacing: 7) {
-            Label("Sprout", systemImage: "leaf.fill")
-                .font(.headline)
-                .foregroundStyle(SproutColor.green)
+            HStack {
+                Label("Sprout", systemImage: "leaf.fill")
+                    .font(.headline)
+                    .foregroundStyle(SproutColor.green)
+                Spacer()
+                mascot
+            }
             SproutTitle(title: "Your grid at a glance", subtitle: "California ISO · Regional electricity demand")
         }
     }
@@ -173,9 +170,9 @@ struct NowView: View {
             .resizable()
             .interpolation(.none)
             .scaledToFit()
-            .padding(10)
-            .frame(width: 72, height: 72)
-            .background(SproutColor.blush, in: RoundedRectangle(cornerRadius: 22))
+            .padding(6)
+            .frame(width: 44, height: 44)
+            .background(SproutColor.blush, in: RoundedRectangle(cornerRadius: 13))
             .accessibilityHidden(true)
     }
 
