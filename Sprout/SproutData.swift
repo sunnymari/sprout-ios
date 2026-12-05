@@ -97,7 +97,23 @@ enum Appliance: String, CaseIterable, Encodable, Identifiable {
     }
 }
 
+enum PlannerProvider: String, CaseIterable, Encodable, Identifiable {
+    case auto, runware, openai, trustedrouter, gemini
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .auto: "Auto"
+        case .runware: "GPT-6 Luna · Runware"
+        case .openai: "GPT-6 Luna · OpenAI"
+        case .trustedrouter: "GPT-6 Luna · NYTE"
+        case .gemini: "Gemini"
+        }
+    }
+}
+
 struct PlanRequest: Encodable {
+    let provider: PlannerProvider
     let grid: GridState
     let appliances: [Appliance]
     let city: String
@@ -106,6 +122,19 @@ struct PlanRequest: Encodable {
     let live: GridReading?
     let localTime: String
     let timeZone: String
+}
+
+struct PlanResponse: Decodable {
+    let provider: String?
+    let model: String?
+    let plan: AppliancePlan
+
+    var modelTitle: String {
+        if let provider, let route = PlannerProvider(rawValue: provider), route != .auto {
+            return route == .gemini ? model ?? route.title : route.title
+        }
+        return model ?? "Sprout"
+    }
 }
 
 struct AppliancePlan: Decodable {
@@ -157,6 +186,8 @@ struct ResearchFeed: Decodable {
 }
 
 struct SproutAPI {
+    private struct ErrorBody: Decodable { let error: String }
+
     static let website = URL(string: "https://marissacodes.com/sprout")!
     private let origin = URL(string: "https://marissacodes.com")!
 
@@ -166,15 +197,14 @@ struct SproutAPI {
         return reading
     }
 
-    func plan(_ input: PlanRequest) async throws -> AppliancePlan {
-        struct Response: Decodable { let plan: AppliancePlan }
-        let response: Response = try await send(
+    func plan(_ input: PlanRequest) async throws -> PlanResponse {
+        let response: PlanResponse = try await send(
             path: "api/ask-sprout",
             body: JSONEncoder().encode(input),
             timeout: 50
         )
         guard !response.plan.steps.isEmpty else { throw ServiceError.invalidResponse }
-        return response.plan
+        return response
     }
 
     func research() async throws -> ResearchFeed {
@@ -194,7 +224,10 @@ struct SproutAPI {
 
         let (data, response) = try await URLSession.shared.data(for: request)
         guard let http = response as? HTTPURLResponse else { throw ServiceError.invalidResponse }
-        guard (200..<300).contains(http.statusCode) else { throw ServiceError.status(http.statusCode) }
+        guard (200..<300).contains(http.statusCode) else {
+            let message = try? JSONDecoder().decode(ErrorBody.self, from: data).error
+            throw ServiceError.status(http.statusCode, message)
+        }
         do {
             return try JSONDecoder().decode(T.self, from: data)
         } catch {
@@ -204,11 +237,12 @@ struct SproutAPI {
 
     enum ServiceError: LocalizedError {
         case invalidResponse
-        case status(Int)
+        case status(Int, String?)
 
         var errorDescription: String? {
             switch self {
-            case .status(429): "Too many requests. Please try again in a minute."
+            case .status(429, _): "Too many requests. Please try again in a minute."
+            case .status(_, let message?): String(message.prefix(220))
             default: "Sprout can’t get a response right now. Please try again."
             }
         }

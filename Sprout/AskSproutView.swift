@@ -8,7 +8,9 @@ struct AskSproutView: View {
     @State private var city = ""
     @State private var utility = ""
     @State private var notes = ""
+    @State private var provider: PlannerProvider = .auto
     @State private var loading = false
+    @State private var pendingGuidance: String?
     @State private var answer: Answer?
     @State private var problem: String?
     private let api = SproutAPI()
@@ -16,6 +18,8 @@ struct AskSproutView: View {
     private struct Answer {
         let plan: AppliancePlan
         let context: String
+        let modelTitle: String
+        let elapsed: Duration
     }
 
     var body: some View {
@@ -59,9 +63,23 @@ struct AskSproutView: View {
                 input("City (optional)", value: $city)
                 input("Electric utility (optional)", value: $utility)
                 input("Rate window or deadline (optional)", value: $notes, multiline: true)
-                Text("Your selections and any details you enter are sent to Sprout’s Gemini-powered service when you request a plan.")
+                Text("Sprout sends the details you enter to the planner you select. Auto may try another provider if the first one is unavailable.")
                     .font(.caption)
                     .foregroundStyle(SproutColor.muted)
+            }
+            .disabled(loading)
+
+            SproutCard {
+                Picker("Planner model", selection: $provider) {
+                    ForEach(PlannerProvider.allCases) { option in
+                        Text(option.title).tag(option)
+                    }
+                }
+                if provider == .auto {
+                    Text("Auto tries configured providers in this order: Runware, OpenAI, NYTE, Gemini.")
+                        .font(.caption)
+                        .foregroundStyle(SproutColor.muted)
+                }
             }
             .disabled(loading)
 
@@ -79,6 +97,16 @@ struct AskSproutView: View {
             }
             .buttonStyle(PrimaryButtonStyle())
             .disabled(loading || selected.isEmpty)
+
+            if let pendingGuidance {
+                SproutCard {
+                    Label("Grid guidance", systemImage: "lightbulb")
+                        .font(.headline)
+                    Text(pendingGuidance)
+                        .font(.subheadline)
+                        .foregroundStyle(SproutColor.muted)
+                }
+            }
 
             if let problem {
                 Text(problem)
@@ -138,6 +166,9 @@ struct AskSproutView: View {
             Text(answer.context)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(SproutColor.plum)
+            Text(answer.modelTitle + " · " + answer.elapsed.formatted(.units(allowed: [.seconds], fractionalPart: .show(length: 1))))
+                .font(.caption)
+                .foregroundStyle(SproutColor.muted)
             Text(answer.plan.summary)
             if !answer.plan.assumption.isEmpty {
                 Text(answer.plan.assumption)
@@ -169,6 +200,7 @@ struct AskSproutView: View {
         let state = live?.stateKey ?? scenario
         let context = live.map { "CAISO at " + $0.asOf } ?? "Planning scenario · " + state.title
         let input = PlanRequest(
+            provider: provider,
             grid: state,
             appliances: Appliance.allCases.filter { selected.contains($0) },
             city: String(city.prefix(60)),
@@ -182,10 +214,20 @@ struct AskSproutView: View {
         loading = true
         answer = nil
         problem = nil
-        defer { loading = false }
+        pendingGuidance = live == nil ? "Scenario guidance. " + state.guidance : state.guidance
+        defer {
+            loading = false
+            pendingGuidance = nil
+        }
         do {
-            let plan = try await api.plan(input)
-            answer = Answer(plan: plan, context: context)
+            let started = ContinuousClock.now
+            let result = try await api.plan(input)
+            answer = Answer(
+                plan: result.plan,
+                context: context,
+                modelTitle: result.modelTitle,
+                elapsed: started.duration(to: .now)
+            )
         } catch let error as SproutAPI.ServiceError {
             problem = error.errorDescription
         } catch {
