@@ -1,4 +1,6 @@
+import ImageIO
 import SwiftUI
+import UIKit
 
 @main
 struct SproutApp: App {
@@ -182,12 +184,9 @@ struct NowView: View {
     }
 
     private var mascot: some View {
-        Image("SproutMascot")
-            .resizable()
-            .interpolation(.none)
-            .scaledToFit()
-            .padding(6)
-            .frame(width: 44, height: 44)
+        DancingSprout()
+            .padding(3)
+            .frame(width: 48, height: 48)
             .background(SproutColor.card, in: RoundedRectangle(cornerRadius: 13))
             .accessibilityHidden(true)
     }
@@ -269,6 +268,40 @@ struct NowView: View {
         case .low: SproutColor.sage
         case .rising: SproutColor.gold
         case .peak: SproutColor.blush
+        }
+    }
+}
+
+private struct DancingSprout: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var phase
+
+    // The website's GIF uses the same 120 ms delay for each frame.
+    private static let frameDuration = 0.12
+    private static let frames: [CGImage] = {
+        guard let animation = NSDataAsset(name: "SproutDance"),
+              let source = CGImageSourceCreateWithData(animation.data as CFData, nil) else { return [] }
+        return (0..<CGImageSourceGetCount(source)).compactMap {
+            CGImageSourceCreateImageAtIndex(source, $0, nil)
+        }
+    }()
+
+    var body: some View {
+        if Self.frames.isEmpty {
+            Image("SproutMascot")
+                .resizable()
+                .interpolation(.none)
+                .scaledToFit()
+        } else {
+            let paused = reduceMotion || phase != .active
+            TimelineView(.animation(minimumInterval: Self.frameDuration, paused: paused)) { context in
+                let elapsed = context.date.timeIntervalSinceReferenceDate
+                let frame = paused ? 0 : Int(elapsed / Self.frameDuration) % Self.frames.count
+                Image(decorative: Self.frames[frame], scale: 1)
+                    .resizable()
+                    .interpolation(.none)
+                    .scaledToFit()
+            }
         }
     }
 }
